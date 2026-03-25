@@ -12,6 +12,7 @@ export interface ChoiceDto {
 
 export interface QuestionDto {
   id: number;
+  displayId: number;
   text: string;
   choices: ChoiceDto[];
   multipleAnswers: boolean;

@@ -48,6 +48,23 @@ class QuestionOrderingTest {
         assertEquals(sorted, firstIds);
     }
 
+    @Test
+    void shouldNavigateToNextAndPreviousQuestionById() {
+        saveQuestion("Question 1");
+        saveQuestion("Question 2");
+        saveQuestion("Question 3");
+
+        List<QuestionDto> ordered = questionService.getQuestions();
+        Long firstId = ordered.get(0).id();
+        Long secondId = ordered.get(1).id();
+
+        QuestionDto next = questionService.getNextQuestion(firstId);
+        QuestionDto previous = questionService.getPreviousQuestion(secondId);
+
+        assertEquals(secondId, next.id());
+        assertEquals(firstId, previous.id());
+    }
+
     private void saveQuestion(String text) {
         Question question = Question.builder()
                 .text(text)

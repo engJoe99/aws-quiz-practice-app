@@ -29,6 +29,9 @@ public class Question {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "display_id", unique = true)
+    private Long displayId;
+
     @Column(nullable = false, unique = true, length = 1000)
     private String text;
 

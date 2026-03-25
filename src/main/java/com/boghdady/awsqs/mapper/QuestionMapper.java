@@ -22,13 +22,15 @@ public interface QuestionMapper {
                 .map(choice -> new ChoiceDto(choice.getId(), choice.getText()))
                 .toList();
         long correctCount = question.getChoices().stream().filter(Choice::isCorrect).count();
-        return new QuestionDto(question.getId(), question.getText(), choices, correctCount > 1);
+        long displayId = question.getDisplayId() != null ? question.getDisplayId() : question.getId();
+        return new QuestionDto(question.getId(), displayId, question.getText(), choices, correctCount > 1);
     }
 
     List<QuestionDto> toDtoList(List<Question> questions);
 
     @Mapping(target = "text", source = "questionText")
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "displayId", ignore = true)
     Question toEntity(QuestionImportDto dto);
 
     @Mapping(target = "id", ignore = true)

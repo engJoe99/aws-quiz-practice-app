@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +36,9 @@ public class QuestionImportService {
     private final QuestionRepository questionRepository;
     private final ObjectMapper objectMapper;
     private final QuestionMapper questionMapper;
+
+    @Value("${app.quiz.display-id.offset:1}")
+    private long displayIdOffset;
 
     @Transactional
     public ImportResultDto importFromMarkdown(MultipartFile file) {
@@ -81,11 +85,18 @@ public class QuestionImportService {
             throw new BadRequestException("No questions were found in the uploaded file");
         }
 
+        applyDisplayIdFallbackOnce(questions);
+
         int inserted = 0;
         int skipped = 0;
 
         for (Question question : questions) {
             validateQuestionConstraints(question);
+
+            if (question.getDisplayId() != null && questionRepository.existsByDisplayId(question.getDisplayId())) {
+                skipped++;
+                continue;
+            }
 
             if (questionRepository.existsByText(question.getText())) {
                 skipped++;
@@ -99,7 +110,20 @@ public class QuestionImportService {
         return new ImportResultDto(inserted, skipped);
     }
 
+    private void applyDisplayIdFallbackOnce(List<Question> questions) {
+        long fallbackDisplayId = 1;
+        for (Question question : questions) {
+            if (question.getDisplayId() == null) {
+                question.setDisplayId(fallbackDisplayId);
+            }
+            fallbackDisplayId++;
+        }
+    }
+
     private void validateQuestionConstraints(Question question) {
+        if (question.getDisplayId() != null && question.getDisplayId() <= 0) {
+            throw new BadRequestException("Question id must be a positive number");
+        }
         if (question.getText() == null || question.getText().isBlank()) {
             throw new BadRequestException("Question text cannot be blank");
         }
@@ -131,6 +155,9 @@ public class QuestionImportService {
             List<Question> questions = new ArrayList<>();
             for (QuestionImportDto dto : dtos) {
                 Question question = questionMapper.toEntity(dto);
+                if (dto.id() != null) {
+                    question.setDisplayId(dto.id() + displayIdOffset);
+                }
                 if (question.getChoices() != null) {
                     question.getChoices().forEach(choice -> choice.setQuestion(question));
                 }

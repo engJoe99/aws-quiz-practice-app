@@ -11,39 +11,27 @@ import { AuthService } from '../core/auth.service';
   standalone: true,
   imports: [NgIf, RouterLink, RouterLinkActive, MatToolbarModule, MatButtonModule, MatIconModule],
   template: `
-    <mat-toolbar color="primary" class="app-toolbar">
-      <span class="app-title" routerLink="/quiz">Quiz System</span>
-      <span class="spacer"></span>
+    <header class="app-header app-toolbar">
+      <div class="app-brand" routerLink="/quiz">
+        <mat-icon>school</mat-icon>
+        <span class="app-title">Quiz System</span>
+      </div>
 
-      <button class="nav-btn" mat-button routerLink="/quiz" routerLinkActive="nav-active" [routerLinkActiveOptions]="{ exact: true }">
-        <span class="btn-inline">
-          <span>Quiz</span>
-        </span>
-      </button>
-      <button class="nav-btn" mat-button routerLink="/history" routerLinkActive="nav-active">
-        <span class="btn-inline">
-          <span>History</span>
-        </span>
-      </button>
+      <nav class="app-nav">
+        <button class="nav-btn" mat-button routerLink="/quiz" routerLinkActive="nav-active" [routerLinkActiveOptions]="{ exact: true }">Quiz</button>
+        <button class="nav-btn" mat-button routerLink="/history" routerLinkActive="nav-active">History</button>
 
-      <button class="nav-btn" mat-button *ngIf="!auth.isAuthenticated()" routerLink="/login">
-        <span class="btn-inline">
-          <span>Login</span>
-        </span>
-      </button>
-      <button class="nav-btn" mat-button *ngIf="!auth.isAuthenticated()" routerLink="/register">
-        <span class="btn-inline">
-          <span>Register</span>
-        </span>
-      </button>
+        <button class="nav-btn" mat-button *ngIf="!auth.isAuthenticated()" routerLink="/login">Login</button>
+        <button class="nav-btn" mat-button *ngIf="!auth.isAuthenticated()" routerLink="/register">Register</button>
 
-      <button class="nav-btn logout-btn" mat-button color="warn" *ngIf="auth.isAuthenticated()" (click)="logout()">
-        <span class="btn-inline">
-          <mat-icon>logout</mat-icon>
-          <span>Logout</span>
-        </span>
-      </button>
-    </mat-toolbar>
+        <button class="nav-btn logout-btn" mat-button color="warn" *ngIf="auth.isAuthenticated()" (click)="logout()">
+          <span class="btn-inline">
+            <mat-icon>logout</mat-icon>
+            <span>Logout</span>
+          </span>
+        </button>
+      </nav>
+    </header>
   `
 })
 export class HeaderComponent {

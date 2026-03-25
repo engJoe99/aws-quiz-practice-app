@@ -25,16 +25,16 @@ import { ResultFeedbackComponent } from './result-feedback.component';
   template: `
     <mat-card class="question-card" *ngIf="question">
       <div class="question-header">
-        <div class="question-progress">Question {{ position }} of {{ total }}</div>
+        <div class="question-progress">Question #{{ question.displayId || question.id }} ({{ position }} of {{ total }})</div>
         <div class="question-type">{{ question.multipleAnswers ? 'Multi select' : 'Single select' }}</div>
       </div>
 
-      <h3 class="question-title">{{ question.text }}</h3>
+      <h3 class="question-title question-text">{{ question.text }}</h3>
 
       <div *ngIf="!question.multipleAnswers">
         <mat-radio-group [value]="selectedChoiceIds[0] ?? null" (change)="onSingleChange($event.value)" [disabled]="answeredState || submitting">
           <mat-radio-button
-            class="choice-item"
+            class="choice choice-item"
             *ngFor="let choice of question.choices"
             [value]="choice.id"
             [ngClass]="getChoiceClass(choice.id)">
@@ -45,7 +45,7 @@ import { ResultFeedbackComponent } from './result-feedback.component';
 
       <div *ngIf="question.multipleAnswers" class="checkbox-list">
         <mat-checkbox
-          class="choice-item"
+          class="choice choice-item"
           *ngFor="let choice of question.choices"
           [checked]="isSelected(choice.id)"
           [disabled]="answeredState || submitting"
@@ -56,10 +56,17 @@ import { ResultFeedbackComponent } from './result-feedback.component';
       </div>
 
       <div class="actions question-actions">
-        <button class="submit-btn" mat-raised-button color="primary" (click)="submitAnswer.emit()" [disabled]="answeredState || submitting || selectedChoiceIds.length === 0">
+        <button mat-stroked-button class="btn-secondary" (click)="previous.emit()" [disabled]="!canGoPrevious || submitting">
+          <span class="btn-inline">
+            <mat-icon>arrow_back</mat-icon>
+            <span>Previous</span>
+          </span>
+        </button>
+
+        <button class="submit-btn btn-submit" mat-raised-button color="primary" (click)="submitAnswer.emit()" [disabled]="answeredState || submitting || selectedChoiceIds.length === 0">
           <ng-container *ngIf="!submitting; else submittingTpl">
             <span class="btn-inline">
-              <mat-icon>check</mat-icon>
+              <mat-icon>task_alt</mat-icon>
               <span>Submit Answer</span>
             </span>
           </ng-container>
@@ -71,10 +78,10 @@ import { ResultFeedbackComponent } from './result-feedback.component';
           </ng-template>
         </button>
 
-        <button mat-stroked-button color="primary" *ngIf="answeredState" (click)="next.emit()" [disabled]="!isAnswered">
+        <button mat-raised-button color="accent" class="btn-next" (click)="next.emit()" [disabled]="!isAnswered || !canGoNext || submitting">
           <span class="btn-inline">
             <mat-icon>arrow_forward</mat-icon>
-            <span>Next Question</span>
+            <span>Next</span>
           </span>
         </button>
       </div>
@@ -92,9 +99,12 @@ export class QuestionCardComponent {
   @Input() isAnswered = false;
   @Input() submitting = false;
   @Input() result: QuestionEvaluationResultDto | null = null;
+  @Input() canGoPrevious = false;
+  @Input() canGoNext = false;
 
   @Output() selectedChoiceIdsChange = new EventEmitter<number[]>();
   @Output() submitAnswer = new EventEmitter<void>();
+  @Output() previous = new EventEmitter<void>();
   @Output() next = new EventEmitter<void>();
 
   onSingleChange(choiceId: number): void {

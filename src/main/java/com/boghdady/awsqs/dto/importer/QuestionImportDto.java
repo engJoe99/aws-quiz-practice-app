@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotEmpty;
 import java.util.List;
 
 public record QuestionImportDto(
+        Long id,
         @NotBlank String questionText,
         @NotEmpty @Valid List<ChoiceImportDto> choices
 ) {

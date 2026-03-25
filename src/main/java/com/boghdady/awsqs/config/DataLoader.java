@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.io.ClassPathResource;
@@ -25,9 +26,15 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 public class DataLoader implements CommandLineRunner {
 
+    private static final String PRIMARY_JSON_RESOURCE = "SAA-C03_with_ids.json";
+    private static final String FALLBACK_JSON_RESOURCE = "SAA-C03_Exam_Questions.json";
+
     private final QuestionRepository questionRepository;
     private final ObjectMapper objectMapper;
     private final QuestionMapper questionMapper;
+
+    @Value("${app.quiz.display-id.offset:1}")
+    private long displayIdOffset;
 
     @Override
     @Transactional
@@ -37,22 +44,32 @@ public class DataLoader implements CommandLineRunner {
             return;
         }
 
-        try (InputStream input = new ClassPathResource("SAA-C03_Exam_Questions.json").getInputStream()) {
+        try (InputStream input = resolveStartupResource().getInputStream()) {
             log.info("Importing questions...");
 
             List<QuestionImportDto> dtoList = objectMapper.readValue(input, new TypeReference<List<QuestionImportDto>>() {
             });
-            Map<String, QuestionImportDto> uniqueByQuestionText = new LinkedHashMap<>();
+            Map<String, QuestionImportDto> uniqueByQuestionKey = new LinkedHashMap<>();
             for (QuestionImportDto dto : dtoList) {
-                if (dto.questionText() != null) {
-                    uniqueByQuestionText.putIfAbsent(dto.questionText().trim(), dto);
+                if (dto.questionText() == null || dto.questionText().isBlank()) {
+                    continue;
                 }
+                String key = dto.id() != null ? "id:" + dto.id() : "text:" + dto.questionText().trim();
+                uniqueByQuestionKey.putIfAbsent(key, dto);
             }
 
             List<Question> questions = new ArrayList<>();
 
-            for (QuestionImportDto dto : uniqueByQuestionText.values()) {
+            long fallbackDisplayId = 1;
+            for (QuestionImportDto dto : uniqueByQuestionKey.values()) {
                 Question question = questionMapper.toEntity(dto);
+                if (dto.id() != null) {
+                    question.setDisplayId(dto.id() + displayIdOffset);
+                }
+                if (question.getDisplayId() == null) {
+                    question.setDisplayId(fallbackDisplayId);
+                }
+                fallbackDisplayId++;
                 if (question.getChoices() != null) {
                     question.getChoices().forEach(choice -> choice.setQuestion(question));
                 }
@@ -65,6 +82,14 @@ public class DataLoader implements CommandLineRunner {
             // Keep app startup resilient for demo environments.
             log.error("Failed to import startup questions from JSON: {}", ex.getMessage(), ex);
         }
+    }
+
+    private ClassPathResource resolveStartupResource() {
+        ClassPathResource primary = new ClassPathResource(PRIMARY_JSON_RESOURCE);
+        if (primary.exists()) {
+            return primary;
+        }
+        return new ClassPathResource(FALLBACK_JSON_RESOURCE);
     }
 }
 

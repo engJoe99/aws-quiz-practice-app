@@ -12,6 +12,22 @@ export class QuizService {
     return this.http.get<QuestionDto[]>(`${this.baseUrl}/questions`);
   }
 
+  getQuestionById(questionId: number): Observable<QuestionDto> {
+    return this.http.get<QuestionDto>(`${this.baseUrl}/questions/${questionId}`);
+  }
+
+  getByDisplayId(displayId: number): Observable<QuestionDto> {
+    return this.http.get<QuestionDto>(`${this.baseUrl}/questions/display/${displayId}`);
+  }
+
+  getNextQuestion(questionId: number): Observable<QuestionDto> {
+    return this.http.get<QuestionDto>(`${this.baseUrl}/questions/${questionId}/next`);
+  }
+
+  getPreviousQuestion(questionId: number): Observable<QuestionDto> {
+    return this.http.get<QuestionDto>(`${this.baseUrl}/questions/${questionId}/previous`);
+  }
+
   submitAnswer(questionId: number, selectedChoiceIds: number[]): Observable<QuestionEvaluationResultDto> {
     return this.http.post<QuestionEvaluationResultDto>(`${this.baseUrl}/questions/${questionId}/submit`, {
       selectedChoiceIds

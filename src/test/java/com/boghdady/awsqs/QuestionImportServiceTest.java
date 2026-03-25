@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.boghdady.awsqs.dto.quiz.ImportResultDto;
 import com.boghdady.awsqs.exception.BadRequestException;
+import com.boghdady.awsqs.repository.ChoiceRepository;
 import com.boghdady.awsqs.repository.QuestionRepository;
 import com.boghdady.awsqs.service.QuestionImportService;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,8 +25,12 @@ class QuestionImportServiceTest {
     @Autowired
     private QuestionRepository questionRepository;
 
+    @Autowired
+    private ChoiceRepository choiceRepository;
+
     @BeforeEach
     void cleanUp() {
+        choiceRepository.deleteAll();
         questionRepository.deleteAll();
     }
 
@@ -66,10 +71,19 @@ class QuestionImportServiceTest {
         String jsonContent = """
             [
               {
+                "id": 101,
                 "questionText": "What is unit testing?",
                 "choices": [
                   { "text": "Testing individual units", "isCorrect": true },
                   { "text": "Testing whole system", "isCorrect": false }
+                ]
+              },
+              {
+                "id": 101,
+                "questionText": "Duplicate id must be skipped",
+                "choices": [
+                  { "text": "Yes", "isCorrect": true },
+                  { "text": "No", "isCorrect": false }
                 ]
               }
             ]
@@ -84,8 +98,9 @@ class QuestionImportServiceTest {
         ImportResultDto result = questionImportService.importFromJson(jsonFile);
 
         assertEquals(1, result.inserted());
-        assertEquals(0, result.skipped());
+        assertEquals(1, result.skipped());
         assertTrue(questionRepository.count() > 0);
+        assertTrue(questionRepository.existsByDisplayId(102L));
     }
 }
 

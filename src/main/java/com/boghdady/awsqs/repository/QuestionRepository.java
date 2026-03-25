@@ -15,7 +15,18 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
     Optional<Question> findById(Long id);
 
     @EntityGraph(attributePaths = "choices")
-    List<Question> findAllByOrderByIdAsc();
+    Optional<Question> findByDisplayId(Long displayId);
+
+    @EntityGraph(attributePaths = "choices")
+    List<Question> findAllByOrderByDisplayIdAsc();
+
+    @EntityGraph(attributePaths = "choices")
+    Optional<Question> findFirstByIdGreaterThanOrderByIdAsc(Long id);
+
+    @EntityGraph(attributePaths = "choices")
+    Optional<Question> findFirstByIdLessThanOrderByIdDesc(Long id);
+
+    boolean existsByDisplayId(Long displayId);
 
     boolean existsByText(String text);
 }

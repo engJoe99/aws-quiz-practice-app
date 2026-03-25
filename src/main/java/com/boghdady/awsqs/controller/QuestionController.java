@@ -26,6 +26,26 @@ public class QuestionController {
         return questionService.getQuestions();
     }
 
+    @GetMapping("/{id}")
+    public QuestionDto getQuestionById(@PathVariable Long id) {
+        return questionService.getQuestionById(id);
+    }
+
+    @GetMapping("/display/{displayId}")
+    public QuestionDto getQuestionByDisplayId(@PathVariable Long displayId) {
+        return questionService.getQuestionByDisplayId(displayId);
+    }
+
+    @GetMapping("/{id}/next")
+    public QuestionDto getNextQuestion(@PathVariable Long id) {
+        return questionService.getNextQuestion(id);
+    }
+
+    @GetMapping("/{id}/previous")
+    public QuestionDto getPreviousQuestion(@PathVariable Long id) {
+        return questionService.getPreviousQuestion(id);
+    }
+
     @PostMapping("/{questionId}/submit")
     public QuestionResultDto submitQuestion(@PathVariable Long questionId,
                                             @Valid @RequestBody SubmitAnswerRequest request) {

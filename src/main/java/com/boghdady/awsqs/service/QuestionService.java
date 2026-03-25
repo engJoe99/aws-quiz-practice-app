@@ -1,5 +1,6 @@
 package com.boghdady.awsqs.service;
 
+import com.boghdady.awsqs.domain.entity.Question;
 import com.boghdady.awsqs.dto.question.QuestionResultDto;
 import com.boghdady.awsqs.dto.quiz.QuestionDto;
 import com.boghdady.awsqs.exception.BadRequestException;
@@ -21,7 +22,38 @@ public class QuestionService {
     private final QuestionMapper questionMapper;
 
     public List<QuestionDto> getQuestions() {
-        return questionMapper.toDtoList(questionRepository.findAllByOrderByIdAsc());
+        return questionMapper.toDtoList(questionRepository.findAllByOrderByDisplayIdAsc());
+    }
+
+    @Transactional(readOnly = true)
+    public QuestionDto getQuestionById(Long questionId) {
+        return questionMapper.toDto(findQuestionById(questionId));
+    }
+
+    @Transactional(readOnly = true)
+    public QuestionDto getQuestionByDisplayId(Long displayId) {
+        return questionMapper.toDto(questionRepository.findByDisplayId(displayId)
+                .orElseThrow(() -> new ResourceNotFoundException("Question not found: " + displayId)));
+    }
+
+    @Transactional(readOnly = true)
+    public QuestionDto getNextQuestion(Long currentId) {
+        List<Question> ordered = getOrderedQuestions();
+        int currentIndex = findIndexByInternalId(ordered, currentId);
+        if (currentIndex >= ordered.size() - 1) {
+            throw new ResourceNotFoundException("No next question for id: " + currentId);
+        }
+        return questionMapper.toDto(ordered.get(currentIndex + 1));
+    }
+
+    @Transactional(readOnly = true)
+    public QuestionDto getPreviousQuestion(Long currentId) {
+        List<Question> ordered = getOrderedQuestions();
+        int currentIndex = findIndexByInternalId(ordered, currentId);
+        if (currentIndex <= 0) {
+            throw new ResourceNotFoundException("No previous question for id: " + currentId);
+        }
+        return questionMapper.toDto(ordered.get(currentIndex - 1));
     }
 
     @Transactional(readOnly = true)
@@ -30,8 +62,7 @@ public class QuestionService {
             throw new BadRequestException("Please select at least one answer");
         }
 
-        var question = questionRepository.findById(questionId)
-                .orElseThrow(() -> new ResourceNotFoundException("Question not found: " + questionId));
+        var question = findQuestionById(questionId);
 
         Set<Long> selectedSet = new HashSet<>(selectedChoiceIds);
         if (selectedSet.size() != selectedChoiceIds.size()) {
@@ -56,6 +87,24 @@ public class QuestionService {
         boolean correct = new HashSet<>(correctAnswers).equals(selectedSet);
 
         return new QuestionResultDto(correct, correctAnswers, selectedAnswers, null);
+    }
+
+    private List<Question> getOrderedQuestions() {
+        return questionRepository.findAllByOrderByDisplayIdAsc();
+    }
+
+    private Question findQuestionById(Long questionId) {
+        return questionRepository.findById(questionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Question not found: " + questionId));
+    }
+
+    private int findIndexByInternalId(List<Question> orderedQuestions, Long requestedId) {
+        for (int i = 0; i < orderedQuestions.size(); i++) {
+            if (orderedQuestions.get(i).getId().equals(requestedId)) {
+                return i;
+            }
+        }
+        throw new ResourceNotFoundException("Question not found: " + requestedId);
     }
 }
 

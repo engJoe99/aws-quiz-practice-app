@@ -7,6 +7,7 @@ CREATE TABLE users (
 
 CREATE TABLE questions (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    display_id BIGINT UNIQUE,
     text VARCHAR(1000) NOT NULL UNIQUE
 );
 

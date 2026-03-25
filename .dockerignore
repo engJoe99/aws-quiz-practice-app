@@ -1,0 +1,7 @@
+target/
+frontend/quiz-ui/node_modules/
+frontend/quiz-ui/dist/
+.git/
+.idea/
+*.log
+

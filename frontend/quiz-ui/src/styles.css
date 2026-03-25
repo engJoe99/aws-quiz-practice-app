@@ -1,0 +1,395 @@
+html, body {
+  margin: 0;
+  font-family: Roboto, Arial, sans-serif;
+  background: #f5f7fb;
+  color: #1f2937;
+}
+
+.page {
+  max-width: 800px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+.app-content {
+  padding-top: 8px;
+}
+
+.login-container {
+  min-height: calc(100vh - 72px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: transparent;
+}
+
+.login-shell {
+  width: min(440px, 100%);
+  padding: 8px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #939faa, #6e90a9);
+  box-shadow: 0 16px 30px rgba(2, 6, 23, 0.2);
+}
+
+.login-card {
+  width: 100%;
+  padding: 24px;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: none;
+}
+
+.login-card-header {
+  margin-bottom: 8px;
+}
+
+.login-logo-icon {
+  font-size: 32px;
+  width: 32px;
+  height: 32px;
+  color: #1976d2;
+}
+
+.login-title {
+  margin: 8px 0 4px;
+}
+
+.login-subtitle {
+  color: #6b7280;
+  margin-bottom: 20px;
+}
+
+.login-submit-btn {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.btn-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.login-error {
+  color: #c62828;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.login-error-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.login-footer {
+  margin-top: 16px;
+  color: #6b7280;
+}
+
+.login-footer-link {
+  color: #1976d2;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.login-footer-link:hover {
+  text-decoration: underline;
+}
+
+/* Auth forms: avoid stark white field fill and keep good contrast on text. */
+.login-card .mat-mdc-form-field {
+  width: 100%;
+}
+
+.login-card .mat-mdc-text-field-wrapper {
+  background: rgba(15, 23, 42, 0.03);
+  border-radius: 10px;
+  --mdc-outlined-text-field-container-color: transparent;
+}
+
+.login-card .mat-mdc-input-element {
+  color: #1f2937 !important;
+}
+
+.login-card .mat-mdc-input-element::placeholder {
+  color: #6b7280;
+}
+
+.login-card .mat-mdc-form-field-subscript-wrapper,
+.login-card .mat-mdc-form-field-error,
+.login-card .mat-mdc-form-field-hint {
+  color: #6b7280;
+}
+
+/* Force transparent background on Material input fields */
+.mat-mdc-text-field-wrapper {
+  background-color: transparent !important;
+}
+
+.mat-mdc-form-field-focus-overlay {
+  background-color: transparent !important;
+}
+
+.mdc-text-field--filled:not(.mdc-text-field--disabled) {
+  background-color: transparent !important;
+}
+
+.mat-mdc-input-element {
+  background-color: transparent !important;
+  color: #1a1a1a !important;
+}
+
+/* Ensure outline variant has no fill */
+.mat-mdc-form-field-type-mat-input.mat-form-field-appearance-outline .mat-mdc-text-field-wrapper {
+  background-color: transparent !important;
+}
+
+.app-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.16);
+}
+
+.app-title {
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.nav-active {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+}
+
+.nav-btn {
+  min-height: 36px;
+}
+
+.logout-btn {
+  margin-left: 4px;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.quiz-layout {
+  display: flex;
+  justify-content: center;
+}
+
+.quiz-shell {
+  width: 100%;
+  padding: 18px;
+}
+
+.quiz-header h2 {
+  margin: 0;
+}
+
+.quiz-subtitle {
+  margin: 8px 0 14px;
+  color: #6b7280;
+}
+
+.quiz-score {
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
+.score-wrap {
+  margin-bottom: 12px;
+  transition: transform 0.25s ease;
+}
+
+.score-updated {
+  transform: scale(1.02);
+}
+
+.question-card {
+  margin-top: 16px;
+}
+
+.question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.question-progress,
+.question-type {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.question-title {
+  margin: 12px 0 14px;
+  line-height: 1.5;
+}
+
+.choice-item {
+  display: block;
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  transition: all 0.25s ease;
+  border: 1px solid transparent;
+}
+
+.choice-item:hover {
+  background-color: #eef2ff;
+}
+
+.choice-selected {
+  background: #eef2ff;
+  border-color: #c7d2fe;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.15);
+}
+
+.choice-correct {
+  background-color: #e6f4ea;
+  border-left: 4px solid #2e7d32;
+}
+
+.choice-wrong {
+  background-color: #fdecea;
+  border-left: 4px solid #c62828;
+}
+
+.question-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.submit-btn {
+  transition: transform 0.12s ease, box-shadow 0.2s ease;
+  padding-inline: 16px;
+}
+
+.submit-btn:active {
+  transform: scale(0.95);
+}
+
+.spinner-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.btn-inline mat-icon {
+  margin: 0;
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.question-actions button {
+  min-width: 168px;
+}
+
+button {
+  transition: all 0.2s ease;
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.result {
+  margin-top: 12px;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 600;
+  animation: fadeInResult 0.3s ease;
+}
+
+.result.correct {
+  color: #2e7d32;
+}
+
+.result.wrong {
+  color: #c62828;
+}
+
+@keyframes fadeInResult {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .page {
+    margin: 12px auto;
+    padding: 0 10px;
+  }
+
+  .question-actions {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: stretch;
+  }
+
+  .question-actions button {
+    width: 100%;
+  }
+
+  .nav-btn {
+    padding-inline: 8px;
+  }
+
+  .btn-inline {
+    gap: 6px;
+  }
+
+  .login-container {
+    min-height: calc(100vh - 64px);
+    margin: 0;
+    padding: 12px;
+  }
+
+  .login-shell {
+    width: 100%;
+    border-radius: 12px;
+  }
+}
+
